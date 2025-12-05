@@ -1,0 +1,283 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-8 max-w-5xl">
+  
+  <!-- Breadcrumb Navigation -->
+  <div class="mb-6">
+    <a href="{% url 'course-plan-detail' project.course_plan.id %}" 
+       class="text-blue-600 hover:text-blue-800 flex items-center gap-2 text-sm">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+      </svg>
+      Back to Course
+    </a>
+  </div>
+
+  <!-- Page Header -->
+  <div class="text-center mb-8">
+    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-blue-500 rounded-full mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+      </svg>
+    </div>
+    <h1 class="text-3xl font-bold text-gray-900 mb-2">Submit Your Final Project</h1>
+    <p class="text-gray-600">Complete the form below to submit your project for automated grading</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    
+    <!-- Left Column: Project Information -->
+    <div class="lg:col-span-1 space-y-6">
+      
+      <!-- Project Details Card -->
+      <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          Project Information
+        </h2>
+        
+        <div class="space-y-4">
+          <div>
+            <p class="text-xs font-medium text-gray-500 uppercase mb-1">Course Name</p>
+            <p class="text-sm font-semibold text-gray-900">{{ project.course_plan.course_plan_name }}</p>
+          </div>
+          
+          <div class="pt-4 border-t border-gray-200">
+            <p class="text-xs font-medium text-gray-500 uppercase mb-1">Learning Goal</p>
+            <p class="text-sm text-gray-700">{{ project.course_plan.learning_goal }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Grading Criteria Card -->
+      <div class="bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg shadow-md p-6 border border-blue-200">
+        <h3 class="text-sm font-semibold text-gray-800 mb-3 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          Auto-Grading Criteria
+        </h3>
+        <ul class="space-y-3 text-sm text-gray-700">
+          <li class="flex items-start gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 bg-blue-600 text-white text-xs font-bold rounded-full flex-shrink-0 mt-0.5">40</span>
+            <div>
+              <span class="font-semibold">Project Coherence</span>
+              <p class="text-xs text-gray-600 mt-0.5">Alignment with project goals</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 bg-purple-600 text-white text-xs font-bold rounded-full flex-shrink-0 mt-0.5">30</span>
+            <div>
+              <span class="font-semibold">Topic Coverage</span>
+              <p class="text-xs text-gray-600 mt-0.5">Demonstration of course concepts</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-2">
+            <span class="inline-flex items-center justify-center w-6 h-6 bg-indigo-600 text-white text-xs font-bold rounded-full flex-shrink-0 mt-0.5">30</span>
+            <div>
+              <span class="font-semibold">Quality & Detail</span>
+              <p class="text-xs text-gray-600 mt-0.5">Structure and evidence quality</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Right Column: Submission Form -->
+    <div class="lg:col-span-2 space-y-6">
+      
+      <!-- Warning for Resubmission -->
+      {% if existing_submission %}
+      <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-r-lg">
+        <div class="flex items-start">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-yellow-600 flex-shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div class="ml-3">
+            <h3 class="text-sm font-semibold text-yellow-800">Previous Submission Detected</h3>
+            <p class="text-sm text-yellow-700 mt-1">
+              You submitted this project on {{ existing_submission.submitted_at|date:"M d, Y" }}. 
+              Resubmitting will replace your previous work and grade.
+            </p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Project Description Card -->
+      <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+        <h2 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Project Requirements
+        </h2>
+        <div class="prose prose-sm max-w-none">
+          <div class="text-sm text-gray-700 leading-relaxed bg-gray-50 p-4 rounded-lg">
+            {{ project.project|linebreaks }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Submission Form Card -->
+      <div class="bg-white rounded-lg shadow-md border border-gray-200">
+        <div class="bg-gradient-to-r from-blue-600 to-purple-600 text-white p-6 rounded-t-lg">
+          <h2 class="text-lg font-semibold flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+            </svg>
+            Upload Your Submission
+          </h2>
+        </div>
+        
+        <form method="POST" action="{% url 'submit-project' project.id %}" enctype="multipart/form-data" id="submission-form" class="p-6 space-y-6">
+          {% csrf_token %}
+          
+          <!-- File Upload Section -->
+          <div>
+            <label for="submission_file" class="block text-sm font-semibold text-gray-700 mb-2">
+              Project Document <span class="text-red-600">*</span>
+            </label>
+            <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-blue-400 transition-colors">
+              <div class="space-y-1 text-center">
+                <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48">
+                  <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+                <div class="flex text-sm text-gray-600">
+                  <label for="submission_file" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none">
+                    <span>Upload a file</span>
+                    <input id="submission_file" name="submission_file" type="file" class="sr-only" accept=".pdf,.docx" required>
+                  </label>
+                  <p class="pl-1">or drag and drop</p>
+                </div>
+                <p class="text-xs text-gray-500">PDF or DOCX up to 25MB</p>
+              </div>
+            </div>
+            <p id="file-name" class="mt-2 text-sm text-gray-600"></p>
+          </div>
+
+          <!-- Additional Notes Section -->
+          <div>
+            <label for="submission_text" class="block text-sm font-semibold text-gray-700 mb-2">
+              Additional Notes (Optional)
+            </label>
+            <textarea name="submission_text" id="submission_text" rows="4" 
+                      class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                      placeholder="Add any notes, comments, or links for the grader...">{% if existing_submission %}{{ existing_submission.submission_text }}{% endif %}</textarea>
+            <p class="mt-1 text-xs text-gray-500">Optional: Add context or explanation about your submission</p>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="flex justify-end pt-4 border-t border-gray-200">
+            <button type="submit" id="submit-btn"
+                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white font-semibold rounded-lg hover:from-blue-700 hover:to-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all shadow-lg">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+              </svg>
+              Submit for Grading
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Previous Submission Results -->
+      {% if existing_submission and existing_submission.status == 'graded' %}
+      <div class="bg-white rounded-lg shadow-md border border-gray-200 overflow-hidden">
+        <div class="bg-gray-100 px-6 py-4 border-b border-gray-200">
+          <h3 class="text-lg font-semibold text-gray-800 flex items-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Previous Submission Results
+          </h3>
+        </div>
+        <div class="p-6">
+          <!-- Score Display -->
+          <div class="text-center mb-6">
+            <p class="text-sm text-gray-600 mb-2">Your Score</p>
+            <div class="inline-flex items-center justify-center w-32 h-32 rounded-full 
+                        {% if existing_submission.grade >= 85 %}bg-green-100{% elif existing_submission.grade >= 70 %}bg-blue-100{% elif existing_submission.grade >= 60 %}bg-yellow-100{% else %}bg-red-100{% endif %}">
+              <div class="text-center">
+                <p class="text-4xl font-bold 
+                          {% if existing_submission.grade >= 85 %}text-green-600{% elif existing_submission.grade >= 70 %}text-blue-600{% elif existing_submission.grade >= 60 %}text-yellow-600{% else %}text-red-600{% endif %}">
+                  {{ existing_submission.grade|floatformat:1 }}
+                </p>
+                <p class="text-sm text-gray-600">out of 100</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Feedback -->
+          <div>
+            <h4 class="text-sm font-semibold text-gray-700 mb-3">Grader Feedback:</h4>
+            <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+              <pre class="text-sm text-gray-700 whitespace-pre-wrap font-mono">{{ existing_submission.feedback }}</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    'use strict';
+    const form = document.getElementById('submission-form');
+    const fileInput = document.getElementById('submission_file');
+    const fileName = document.getElementById('file-name');
+    const submitBtn = document.getElementById('submit-btn');
+
+    // Display selected file name
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        const file = e.target.files[0];
+        fileName.textContent = `Selected: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+        fileName.classList.add('text-green-600', 'font-medium');
+      }
+    });
+
+    // Handle form submission
+    form.addEventListener('submit', (e) => {
+      const file = fileInput.files[0];
+      
+      // Validate file is selected
+      if (!file) {
+        e.preventDefault();
+        alert('Please select a PDF or DOCX file to submit.');
+        return;
+      }
+
+      // Validate file type
+      const validTypes = ['application/pdf', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
+      if (!validTypes.includes(file.type)) {
+        e.preventDefault();
+        alert('Please upload a valid PDF or DOCX file.');
+        return;
+      }
+
+      // Validate file size (25MB)
+      if (file.size > 25 * 1024 * 1024) {
+        e.preventDefault();
+        alert('File size must be less than 25MB.');
+        return;
+      }
+
+      // If all validations pass, disable button and show loading state
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = `
+        <svg class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        Processing...
+      `;
+    });
+  })();
+</script>
+{% endblock %}

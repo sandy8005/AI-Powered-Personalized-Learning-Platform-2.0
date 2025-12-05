@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+    <div class="flex flex-col lg:flex-row lg:space-x-6 space-y-6 lg:space-y-0">
+        <!-- Course Plans Section -->
+        <div class="lg:w-1/3 w-full bg-white shadow rounded-lg p-6">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-semibold text-gray-800">My Course Plans</h2>
+                <a href="{% url 'create-course-plan-form' %}"
+                   class="bg-blue-500 text-white text-sm font-medium px-3 py-1 rounded hover:bg-blue-600 transition duration-300">
+                    + New Plan
+                </a>
+            </div>
+
+            {% if not course_plans %}
+                <div class="text-center text-gray-500 py-6">
+                    <p class="mb-2">You don't have any course plans yet.</p>
+                    <p class="text-sm">Click <span class="font-semibold">+ New Plan</span> to create one.</p>
+                </div>
+            {% else %}
+                <div class="space-y-3 max-h-[70vh] overflow-y-auto pr-1">
+                    {% for plan in course_plans %}
+                        <div class="border rounded-lg px-3 py-2 hover:bg-gray-50 transition">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <p class="font-semibold text-gray-800">
+                                        {{ plan.course_plan_name }}
+                                    </p>
+                                    <p class="text-xs text-gray-500">
+                                        {{ plan.course_type }} • Goal: {{ plan.learning_goal|truncatechars:60 }}
+                                    </p>
+                                </div>
+                                <div class="flex items-center space-x-2 ml-2">
+                                    <a href="{% url 'course-plan-detail' plan.id %}"
+                                       class="text-xs text-blue-600 hover:underline">
+                                        View
+                                    </a>
+                                    <button onclick="confirmDelete('{{ plan.id }}', '{{ plan.course_plan_name|escapejs }}')"
+                                            class="text-xs text-red-600 hover:text-red-800 hover:underline">
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- AI Tutor Chat Section -->
+        <div class="lg:w-2/3 w-full bg-white shadow rounded-lg flex flex-col">
+            <div class="border-b px-6 py-4 flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-semibold text-gray-800 flex items-center space-x-2">
+                        <span>AI Learning Assistant</span>
+                        <span class="inline-flex items-center rounded-full bg-green-100 text-green-700 text-xs px-2 py-0.5">
+                            Online
+                        </span>
+                    </h2>
+                    <p class="text-sm text-gray-500">
+                        Ask questions, clarify concepts, review progress, and get personalized guidance.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Chat Window -->
+            <div class="flex-1 flex flex-col px-6 py-4">
+                <div id="chatContainer"
+                     class="flex-1 border rounded-lg p-4 mb-4 overflow-y-auto bg-gray-50 space-y-4 max-h-[70vh]">
+
+                    <!-- Initial AI Message -->
+                    <div class="flex">
+                        <div class="bg-blue-50 text-gray-800 p-3 rounded-lg max-w-[80%]">
+                            <p class="font-semibold text-sm mb-1">AI:</p>
+                            <p class="text-sm">
+                                Hello! I'm your AI tutor. I can:
+                            </p>
+                            <ul class="text-sm list-disc list-inside mt-1 space-y-0.5">
+                                <li>Answer questions about your course topics</li>
+                                <li>Clarify difficult concepts with examples</li>
+                                <li>Suggest videos, articles, and practice tasks</li>
+                                <li>Give personalized feedback after assessments</li>
+                                <li>Guide you along your learning path</li>
+                                <li>Keep you motivated with tips and reminders</li>
+                            </ul>
+                            <p class="text-sm mt-2">
+                                What would you like help with right now?
+                            </p>
+                        </div>
+                    </div>
+
+                    {# Optional: show previous chat from session if present #}
+                    {% if chat_history %}
+                        {% for msg in chat_history %}
+                            {% with role=msg.role|default:msg.sender text=msg.text|default:msg.message %}
+                                <div class="flex {% if role == 'user' or role == 'You' %}justify-end{% else %}justify-start{% endif %}">
+                                    <div class="{% if role == 'user' or role == 'You' %}
+                                                    bg-blue-500 text-white
+                                                 {% else %}
+                                                    bg-gray-200 text-gray-900
+                                                 {% endif %} 
+                                                 p-3 rounded-lg max-w-[80%] text-sm">
+                                        <p class="font-semibold mb-1 text-xs">
+                                            {% if role == 'user' or role == 'You' %}You{% else %}AI{% endif %}
+                                        </p>
+                                        <p>{{ text }}</p>
+                                    </div>
+                                </div>
+                            {% endwith %}
+                        {% endfor %}
+                    {% endif %}
+                </div>
+
+                <!-- Chat Input -->
+                <form id="chatForm" class="mt-2">
+                    <div class="flex space-x-2">
+                        <input
+                            id="userMessage"
+                            type="text"
+                            name="message"
+                            class="flex-1 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Ask the AI tutor anything about your courses..."
+                            autocomplete="off"
+                            required
+                        />
+                        <button
+                            type="submit"
+                            id="sendBtn"
+                            class="bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium px-4 py-2 rounded-lg transition">
+                            Send
+                        </button>
+                    </div>
+                    <p class="mt-1 text-xs text-gray-400">
+                        Tip: Try "Explain Python loops with simple examples" or "What should I study next in my RAG course?"
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-lg p-6 max-w-md w-full mx-4">
+        <h3 class="text-lg font-semibold text-gray-900 mb-2">Delete Course Plan?</h3>
+        <p class="text-sm text-gray-600 mb-4">
+            Are you sure you want to delete "<span id="courseName" class="font-semibold"></span>"? 
+            This will permanently remove all topics, assignments, projects, and your progress. This action cannot be undone.
+        </p>
+        <div class="flex justify-end space-x-3">
+            <button onclick="closeDeleteModal()"
+                    class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition">
+                Cancel
+            </button>
+            <form id="deleteForm" method="POST" action="" class="inline">
+                {% csrf_token %}
+                <button type="submit"
+                        class="px-4 py-2 text-sm font-medium text-white bg-red-600 hover:bg-red-700 rounded-lg transition">
+                    Delete Course
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const chatForm = document.getElementById('chatForm');
+    const userMessageInput = document.getElementById('userMessage');
+    const chatContainer = document.getElementById('chatContainer');
+    const sendBtn = document.getElementById('sendBtn');
+
+    function addMessageToChat(sender, text) {
+        const messageWrapper = document.createElement('div');
+        messageWrapper.className = sender === 'You' ? 'flex justify-end mb-3' : 'flex justify-start mb-3';
+
+        const bubble = document.createElement('div');
+        bubble.className = (sender === 'You'
+            ? 'bg-blue-500 text-white'
+            : 'bg-gray-200 text-gray-900')
+            + ' p-3 rounded-lg max-w-[80%] text-sm';
+
+        const label = document.createElement('p');
+        label.className = 'font-semibold mb-1 text-xs';
+        label.textContent = sender + ':';
+
+        const textNode = document.createElement('p');
+        textNode.innerHTML = text.replace(/\n/g, '<br>');
+
+        bubble.appendChild(label);
+        bubble.appendChild(textNode);
+        messageWrapper.appendChild(bubble);
+        chatContainer.appendChild(messageWrapper);
+
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }
+
+    chatForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+
+        const userMessage = userMessageInput.value.trim();
+        if (!userMessage) return;
+
+        // Show user message immediately
+        addMessageToChat('You', userMessage);
+        userMessageInput.value = '';
+        sendBtn.disabled = true;
+
+        fetch('{% url "chatbot" %}', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: new URLSearchParams({
+                'message': userMessage
+            })
+        })
+        .then(response => response.json().then(data => ({ status: response.status, data })))
+        .then(({ status, data }) => {
+            sendBtn.disabled = false;
+
+            if (status === 401 || (data.status === 'error' && data.message === 'User not authenticated.')) {
+                addMessageToChat('AI',
+                    'Your session seems to have expired. Please log in again and then try chatting once more.');
+                return;
+            }
+
+            if (data.status === 'success') {
+                const reply = data.message || "I'm sorry, I couldn't generate a response. Could you try rephrasing?";
+                addMessageToChat('AI', reply);
+            } else {
+                const err = data.message || 'Sorry, I encountered an error. Please try again.';
+                addMessageToChat('AI', err);
+            }
+        })
+        .catch(err => {
+            console.error('Chat error:', err);
+            sendBtn.disabled = false;
+            addMessageToChat('AI', 'Sorry, there was a network problem. Please try again.');
+        });
+    });
+
+    // Autofocus on load
+    userMessageInput.focus();
+});
+
+// Delete confirmation modal functions
+function confirmDelete(courseId, courseName) {
+    const modal = document.getElementById('deleteModal');
+    const courseNameSpan = document.getElementById('courseName');
+    const deleteForm = document.getElementById('deleteForm');
+    
+    courseNameSpan.textContent = courseName;
+    deleteForm.action = `/course-plans/${courseId}/delete/`;  // Fixed: plural "plans"
+    
+    modal.classList.remove('hidden');
+}
+
+function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    modal.classList.add('hidden');
+}
+
+// Close modal when clicking outside
+document.getElementById('deleteModal')?.addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeDeleteModal();
+    }
+});
+</script>
+{% endblock %}

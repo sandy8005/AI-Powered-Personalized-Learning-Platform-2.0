@@ -1,0 +1,298 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mx-auto px-4 py-6">
+  <div class="bg-white p-6 shadow rounded">
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+      <h1 class="text-2xl font-bold text-gray-800">{{ course_plan.course_plan_name }}</h1>
+      <a href="{% url 'dashboard' %}" class="text-blue-600 hover:underline flex items-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+        </svg>
+        Back to Dashboard
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Sidebar -->
+      <div class="lg:col-span-1 lg:border-r border-gray-200 lg:pr-4">
+        <h2 class="text-lg font-semibold mb-4">Course Information</h2>
+        <div class="space-y-3">
+          <div>
+            <p class="text-sm font-medium text-gray-500">Course Name</p>
+            <p class="text-gray-800">{{ course_plan.course_plan_name }}</p>
+          </div>
+
+          <div>
+            <p class="text-sm font-medium text-gray-500">Learning Goal</p>
+            <p class="text-gray-800">{{ course_plan.learning_goal|default:"No goal specified" }}</p>
+          </div>
+
+          <div>
+            <p class="text-sm font-medium text-gray-500">Progress</p>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
+              <div class="bg-blue-600 h-2.5 rounded-full transition-all duration-300"
+                   style="width: {{ progress.progress_percentage|default_if_none:0 }}%;"></div>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">
+              {{ progress.completed_topics|default:0 }} of {{ progress.total_topics|default:0 }} topics completed
+            </p>
+          </div>
+
+          {% if course_plan.assignments.all or course_plan.projects.all %}
+          <div class="pt-4">
+            <a href="{% url 'view-submissions' course_plan.id %}"
+               class="block w-full text-center bg-gray-100 text-gray-800 py-2 rounded-md hover:bg-gray-200 transition">
+              View Submissions
+            </a>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Main Section -->
+      <div class="lg:col-span-2">
+        <!-- Tabs -->
+        <div class="border-b border-gray-200 mb-4">
+          <nav class="flex space-x-4" aria-label="Tabs">
+            <button data-tabs-target="#topics"
+              class="tab-btn active-tab px-3 py-2 font-medium text-sm rounded-t-lg border-b-2 border-blue-600 text-blue-600">
+              Topics
+            </button>
+
+            {% if assignments_parsed %}
+            <button data-tabs-target="#assignments"
+              class="tab-btn px-3 py-2 font-medium text-sm rounded-t-lg border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+              Assignments
+            </button>
+            {% endif %}
+
+            {% if course_plan.projects.all %}
+            <button data-tabs-target="#project"
+              class="tab-btn px-3 py-2 font-medium text-sm rounded-t-lg border-b-2 border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300">
+              Project
+            </button>
+            {% endif %}
+          </nav>
+        </div>
+
+        <!-- Topics Panel -->
+        <div id="topics" role="tabpanel" class="py-4">
+          {% if topics %}
+            {% regroup topics by week as grouped_by_week %}
+            <div class="space-y-6">
+              {% for week_group in grouped_by_week %}
+              <div class="border rounded p-4">
+                <h3 class="font-semibold text-xl mb-4 text-blue-600">
+                  {% if week_group.grouper %}Week {{ week_group.grouper }}{% else %}Unscheduled Topics{% endif %}
+                </h3>
+
+                {% regroup week_group.list by main_topic as topics_by_main %}
+                <div class="space-y-4">
+                  {% for topic_group in topics_by_main %}
+                  <div class="ml-2 bg-gray-50 p-4 rounded-lg border-l-4 border-blue-500">
+                    <h4 class="font-bold text-lg text-gray-900 mb-3">{{ topic_group.grouper }}</h4>
+                    <ul class="space-y-3 ml-2">
+                      {% for topic in topic_group.list %}
+                      <li class="bg-white p-3 rounded border border-gray-200">
+                        <div class="flex justify-between items-center">
+                          <span class="font-medium text-gray-700">{{ topic.sub_topic }}</span>
+                          <div class="flex items-center space-x-4">
+                            <!-- "Mark as Complete" Form -->
+                            <form action="{% url 'mark-topic-complete' topic.id %}" method="post" class="m-0">
+                                {% csrf_token %}
+                                {% if topic.id in completed_topic_ids %}
+                                    <button type="button" class="text-sm font-medium text-green-600 flex items-center cursor-default" disabled>
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                        </svg>
+                                        Completed
+                                    </button>
+                                {% else %}
+                                    <button type="submit" class="text-sm font-medium text-blue-600 hover:underline">
+                                        Mark as Complete
+                                    </button>
+                                {% endif %}
+                            </form>
+                            <!-- Toggle Details Button -->
+                            <button type="button" class="toggle-btn text-blue-600 text-sm hover:underline font-medium"
+                                    data-target="topic-{{ topic.id }}">Show Details</button>
+                          </div>
+                        </div>
+
+                        <!-- Topic Detail (Collapsible) -->
+                        <div id="topic-{{ topic.id }}" class="hidden mt-3 bg-gray-50 p-3 rounded">
+                          <p class="text-gray-700 text-sm leading-relaxed">{{ topic.explanation|linebreaksbr }}</p>
+                          {% if topic.videos %}
+                          <div class="mt-4">
+                            <p class="text-sm font-semibold text-gray-700 mb-2">Recommended Videos:</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              {% for video in topic.videos %}
+                              <a href="{{ video.youtube_url }}" target="_blank" rel="noopener noreferrer" class="block border rounded-lg overflow-hidden bg-white hover:shadow-md transition">
+                                {% if video.thumbnail %}
+                                  <img src="{{ video.thumbnail }}" alt="{{ video.title }}" class="w-full h-32 object-cover">
+                                {% endif %}
+                                <p class="text-sm font-semibold text-gray-800 p-2">{{ video.title }}</p>
+                              </a>
+                              {% endfor %}
+                            </div>
+                          </div>
+                          {% endif %}
+                        </div>
+                      </li>
+                      {% endfor %}
+                    </ul>
+                  </div>
+                  {% endfor %}
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <p class="text-gray-500">No topics found for this course.</p>
+          {% endif %}
+        </div>
+
+        <!-- Assignments Panel -->
+        {% if assignments_parsed %}
+        <div id="assignments" role="tabpanel" class="hidden py-4">
+          <div class="space-y-4">
+            {% for assignment in assignments_parsed %}
+            <div class="border rounded-lg p-4 bg-gray-50">
+              <div class="flex justify-between items-start mb-3">
+                <div>
+                  <h3 class="font-semibold text-lg text-gray-800">
+                    Week {{ assignment.week }} Assignment
+                  </h3>
+                  <p class="text-sm text-gray-600 mt-1">{{ assignment.description }}</p>
+                </div>
+                {% if assignment.id in submitted_assignment_ids %}
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                    </svg>
+                    Submitted
+                  </span>
+                {% else %}
+                  <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                    Not Submitted
+                  </span>
+                {% endif %}
+              </div>
+
+              {% if assignment.tasks %}
+              <div class="mt-3 mb-4">
+                <p class="text-sm font-semibold text-gray-700 mb-2">Tasks:</p>
+                <ul class="list-disc list-inside space-y-1 text-sm text-gray-700 ml-2">
+                  {% for task in assignment.tasks %}
+                    <li>{{ task }}</li>
+                  {% endfor %}
+                </ul>
+              </div>
+              {% endif %}
+
+              <div class="flex justify-end">
+                <a href="{% url 'submit-assignment' assignment.id %}"
+                   class="inline-flex items-center px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition">
+                  {% if assignment.id in submitted_assignment_ids %}
+                    View/Resubmit Assignment
+                  {% else %}
+                    Submit Assignment
+                  {% endif %}
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Project Panel -->
+        {% if course_plan.projects.all %}
+        <div id="project" role="tabpanel" class="hidden py-4">
+          <div class="space-y-4">
+            {% for project in course_plan.projects.all %}
+            <div class="border rounded-lg p-6 bg-gradient-to-br from-blue-50 to-purple-50">
+              <div class="flex justify-between items-start mb-4">
+                <div>
+                  <h3 class="font-semibold text-xl text-gray-800 mb-2">Final Project</h3>
+                  {% if project.id in submitted_project_ids %}
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                      </svg>
+                      Submitted
+                    </span>
+                  {% else %}
+                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                      Not Submitted
+                    </span>
+                  {% endif %}
+                </div>
+              </div>
+
+              <div class="bg-white rounded-lg p-4 mb-4">
+                <p class="text-sm font-semibold text-gray-700 mb-2">Project Description:</p>
+                <p class="text-gray-700 text-sm leading-relaxed">{{ project.project }}</p>
+              </div>
+
+              <div class="flex justify-end">
+                <a href="{% url 'submit-project' project.id %}"
+                   class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-purple-600 text-white text-sm font-medium rounded-lg hover:from-blue-700 hover:to-purple-700 transition shadow-md">
+                  {% if project.id in submitted_project_ids %}
+                    View/Resubmit Project
+                  {% else %}
+                    Submit Project
+                  {% endif %}
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- JavaScript for Tabs and Toggles -->
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const tabButtons = document.querySelectorAll('.tab-btn');
+  const tabPanels = document.querySelectorAll('[role="tabpanel"]');
+
+  tabButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = document.querySelector(btn.dataset.tabsTarget);
+      if (!target) return;
+      tabPanels.forEach(panel => panel.classList.add('hidden'));
+      tabButtons.forEach(button => {
+        button.classList.remove('border-blue-600', 'text-blue-600');
+        button.classList.add('border-transparent', 'text-gray-500');
+      });
+      btn.classList.remove('border-transparent', 'text-gray-500');
+      btn.classList.add('border-blue-600', 'text-blue-600');
+      target.classList.remove('hidden');
+    });
+  });
+
+  document.querySelectorAll('.toggle-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetId = btn.dataset.target;
+      const element = document.getElementById(targetId);
+      if (!element) return;
+      element.classList.toggle('hidden');
+      btn.textContent = element.classList.contains('hidden') ? 'Show Details' : 'Hide Details';
+    });
+  });
+});
+</script>
+{% endblock %}
